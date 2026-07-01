@@ -1,65 +1,109 @@
-import Image from "next/image";
+'use client';
+
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { words } from '@/data/words';
+import { useWordProgress } from '@/hooks/useWordProgress';
+import { ProgressRing } from '@/components/ui/ProgressRing';
+import { StatCard } from '@/components/ui/StatCard';
+import { DailyStreak } from '@/components/ui/DailyStreak';
+import { WordCard } from '@/components/ui/WordCard';
 
 export default function Home() {
+  const { isLoaded, getStats, getDueWords, getWordProgress } = useWordProgress();
+  const stats = getStats(words.length);
+  const dueWordIds = getDueWords(words.map((w) => w.id));
+  const dueWords = words.filter((w) => dueWordIds.includes(w.id));
+  const percentage = Math.round((stats.mastered / stats.total) * 100);
+
+  if (!isLoaded) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="w-8 h-8 border-2 border-gold-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="px-4 md:px-8 py-6 md:py-10 max-w-4xl mx-auto space-y-8">
+      {/* Header row */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+            Dashboard
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-muted-foreground text-sm mt-1">
+            Master 333 words. One day at a time.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <DailyStreak />
+      </div>
+
+      {/* Progress Ring */}
+      <div className="flex justify-center">
+        <ProgressRing
+          percentage={percentage}
+          mastered={stats.mastered}
+          total={stats.total}
+        />
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 gap-3">
+        <StatCard value={stats.total} label="Total Words" />
+        <StatCard
+          value={stats.mastered}
+          label="Mastered"
+          colorClass="text-status-mastered"
+        />
+        <StatCard
+          value={stats.reviewing}
+          label="In Review"
+          colorClass="text-status-reviewing"
+        />
+        <StatCard
+          value={dueWordIds.length}
+          label="Due Today"
+          colorClass="text-rose"
+        />
+      </div>
+
+      {/* Words Due Today */}
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold">Words due today</h2>
+          <span className="text-sm text-muted-foreground">
+            {dueWords.length} words
+          </span>
         </div>
-      </main>
+
+        {dueWords.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {dueWords.slice(0, 8).map((w) => (
+              <WordCard
+                key={w.id}
+                word={w}
+                status={getWordProgress(w.id).status}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-card border border-card-border rounded-2xl p-8 text-center">
+            <p className="text-muted-foreground">
+              No words due today. Start learning new words!
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Start Session CTA */}
+      <Link
+        href={dueWords.length > 0 ? '/review' : '/words'}
+        className="flex items-center justify-center gap-2 w-full py-3.5 px-6 bg-gold-500 hover:bg-gold-600 text-navy-950 font-semibold rounded-2xl transition-colors"
+      >
+        {dueWords.length > 0 ? "Start Today's Session" : 'Browse All Words'}
+        <ArrowRight className="w-4 h-4" />
+      </Link>
     </div>
   );
 }

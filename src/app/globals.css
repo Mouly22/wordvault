@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-space-grotesk);
+  --font-serif: var(--font-newsreader);
   --font-mono: var(--font-geist-mono);
+
+  /* Slate / Navy palette (matching design) */
+  --color-navy-50: #f6f8fc;
+  --color-navy-100: #e8ecf4;
+  --color-navy-200: #cdd6ea;
+  --color-navy-300: #a5b4d4;
+  --color-navy-400: #8a97b5;
+  --color-navy-500: #64748b;
+  --color-navy-600: #475569;
+  --color-navy-700: #334155;
+  --color-navy-800: #1e293b;
+  --color-navy-900: #0f172a;
+  --color-navy-950: #060912;
+
+  /* Gold / Amber accent palette */
+  --color-gold-50: #fffbeb;
+  --color-gold-100: #fef3c7;
+  --color-gold-200: #fde68a;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-gold-600: #d97706;
+
+  /* Status colors */
+  --color-status-new: #94a3b8;
+  --color-status-learning: #3b82f6;
+  --color-status-reviewing: #f59e0b;
+  --color-status-mastered: #10b981;
+
+  /* Semantic */
+  --color-rose: #f43f5e;
+  --color-card: var(--card-bg);
+  --color-card-border: var(--card-border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card-bg: #f6f8fc;
+  --card-border: rgba(15, 23, 42, 0.1);
+  --muted: #f1f5f9;
+  --muted-fg: #64748b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #060912;
+    --foreground: #cdd6ea;
+    --card-bg: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --muted: rgba(255, 255, 255, 0.06);
+    --muted-fg: #8a97b5;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: #f59e0b;
+  color: #0f172a;
+}
+
+/* Bottom nav safe area for mobile */
+.pb-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
