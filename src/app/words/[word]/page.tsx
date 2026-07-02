@@ -3,7 +3,6 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,6 +13,7 @@ import { words } from '@/data/words';
 import { useWordProgress } from '@/hooks/useWordProgress';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SpacedRepetitionTimeline } from '@/components/ui/SpacedRepetitionTimeline';
+import { WordImage } from '@/components/ui/WordImage';
 import { recordActivity } from '@/components/ui/DailyStreak';
 
 export default function WordDetailPage() {
@@ -96,16 +96,8 @@ export default function WordDetailPage() {
         </span>
       </div>
 
-      {/* Unsplash Image */}
-      <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-card border border-card-border">
-        <Image
-          src={`https://source.unsplash.com/800x450/?${encodeURIComponent(word.imageKeyword)}`}
-          alt={word.word}
-          fill
-          className="object-cover"
-          unoptimized
-        />
-      </div>
+      {/* Word Image */}
+      <WordImage word={word.word} keyword={word.imageKeyword} />
 
       {/* Meaning */}
       <div className="space-y-2">
