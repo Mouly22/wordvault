@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useMemo } from 'react';
+import { useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   ChevronLeft,
@@ -32,6 +32,61 @@ export default function WordDetailPage() {
   const word = words[wordIndex];
   const prevWord = wordIndex > 0 ? words[wordIndex - 1] : null;
   const nextWord = wordIndex < words.length - 1 ? words[wordIndex + 1] : null;
+
+  const navigatePrev = useCallback(() => {
+    if (prevWord) router.push(`/words/${prevWord.word.toLowerCase()}`);
+  }, [prevWord, router]);
+
+  const navigateNext = useCallback(() => {
+    if (nextWord) router.push(`/words/${nextWord.word.toLowerCase()}`);
+  }, [nextWord, router]);
+
+  // Keyboard shortcuts: ← → arrow keys, also swipe support via browser back/forward
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      // Don't trigger if user is typing in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigatePrev();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        navigateNext();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigatePrev, navigateNext]);
+
+  // Swipe support for mobile
+  useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+
+    function handleTouchStart(e: TouchEvent) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }
+
+    function handleTouchEnd(e: TouchEvent) {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      // Only trigger if horizontal swipe is dominant and long enough
+      if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx > 0) navigatePrev();
+        else navigateNext();
+      }
+    }
+
+    window.addEventListener('touchstart', handleTouchStart);
+    window.addEventListener('touchend', handleTouchEnd);
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [navigatePrev, navigateNext]);
 
   if (!word) {
     return (
@@ -175,24 +230,26 @@ export default function WordDetailPage() {
       {/* Prev / Next Navigation */}
       <div className="flex items-center justify-between pt-4 border-t border-card-border">
         {prevWord ? (
-          <Link
-            href={`/words/${prevWord.word.toLowerCase()}`}
+          <button
+            onClick={navigatePrev}
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="font-medium">{prevWord.word}</span>
-          </Link>
+            <kbd className="hidden md:inline-block ml-1 px-1.5 py-0.5 text-[10px] bg-muted rounded border border-card-border">←</kbd>
+          </button>
         ) : (
           <div />
         )}
         {nextWord ? (
-          <Link
-            href={`/words/${nextWord.word.toLowerCase()}`}
+          <button
+            onClick={navigateNext}
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
+            <kbd className="hidden md:inline-block mr-1 px-1.5 py-0.5 text-[10px] bg-muted rounded border border-card-border">→</kbd>
             <span className="font-medium">{nextWord.word}</span>
             <ChevronRight className="w-4 h-4" />
-          </Link>
+          </button>
         ) : (
           <div />
         )}
