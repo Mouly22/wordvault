@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design mockups & prompt files
+*.html
+prompts_*.md
+all_prompts.md
