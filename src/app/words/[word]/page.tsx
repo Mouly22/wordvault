@@ -47,6 +47,8 @@ export default function WordDetailPage() {
     function handleKeyDown(e: KeyboardEvent) {
       // Don't trigger if user is typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // Don't trigger if lightbox or any overlay is open
+      if (document.querySelector('[data-lightbox]')) return;
 
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
