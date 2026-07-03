@@ -1,7 +1,9 @@
 export interface Word {
   id: number;
   word: string;
+  pronunciation: string;
   meaning: string;
+  explanation?: string;
   sentence: string;
   imageKeyword: string;
   difficulty: 'easy' | 'medium' | 'hard';
