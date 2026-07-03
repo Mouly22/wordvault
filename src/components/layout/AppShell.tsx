@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -8,6 +9,8 @@ import {
   RotateCcw,
   ClipboardCheck,
   CalendarDays,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 
 const navItems = [
@@ -20,23 +23,44 @@ const navItems = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <div className="flex min-h-screen">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-60 border-r border-card-border bg-card fixed inset-y-0 left-0 z-30">
-        {/* Logo */}
-        <div className="flex items-center gap-3 px-6 py-6">
-          <div className="w-9 h-9 rounded-lg bg-navy-700 flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-white" />
+      <aside
+        className={`hidden md:flex flex-col border-r border-card-border bg-card fixed inset-y-0 left-0 z-30 transition-all duration-300 ${
+          collapsed ? 'w-[68px]' : 'w-60'
+        }`}
+      >
+        {/* Logo + collapse toggle */}
+        <div className={`flex items-center py-6 ${collapsed ? 'justify-center px-2' : 'justify-between px-6'}`}>
+          <div
+            className={`flex items-center gap-3 ${collapsed ? 'cursor-pointer' : ''}`}
+            onClick={() => collapsed && setCollapsed(false)}
+          >
+            <div className={`w-9 h-9 rounded-lg bg-navy-700 flex items-center justify-center flex-shrink-0 ${collapsed ? 'hover:ring-2 hover:ring-gold-500/30 transition-shadow' : ''}`}>
+              <BookOpen className="w-5 h-5 text-white" />
+            </div>
+            {!collapsed && (
+              <span className="text-lg font-bold tracking-tight text-foreground">
+                WordVault
+              </span>
+            )}
           </div>
-          <span className="text-lg font-bold tracking-tight text-foreground">
-            WordVault
-          </span>
+          {!collapsed && (
+            <button
+              onClick={() => setCollapsed(true)}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              title="Collapse sidebar"
+            >
+              <PanelLeftClose className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Nav Links */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className={`flex-1 py-4 space-y-1 ${collapsed ? 'px-2' : 'px-3'}`}>
           {navItems.map(({ href, label, icon: Icon }) => {
             const isActive =
               href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -44,22 +68,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                title={collapsed ? label : undefined}
+                className={`flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  collapsed ? 'justify-center px-2' : 'px-3'
+                } ${
                   isActive
                     ? 'bg-gold-500/12 text-gold-500'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
-                <Icon className="w-5 h-5" />
-                {label}
+                <Icon className="w-5 h-5 flex-shrink-0" />
+                {!collapsed && label}
               </Link>
             );
           })}
         </nav>
+
+        {/* Expand button — only when collapsed */}
+        {collapsed && (
+          <div className="py-4 px-2">
+            <button
+              onClick={() => setCollapsed(false)}
+              className="flex items-center justify-center py-2.5 px-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors w-full"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen className="w-5 h-5" />
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 md:ml-60 pb-nav md:pb-0">
+      <main
+        className={`flex-1 pb-nav md:pb-0 transition-all duration-300 ${
+          collapsed ? 'md:ml-[68px]' : 'md:ml-60'
+        }`}
+      >
         {/* Mobile Header */}
         <header className="md:hidden sticky top-0 z-20 bg-background/80 backdrop-blur-lg border-b border-card-border">
           <div className="flex items-center justify-between px-4 py-3">

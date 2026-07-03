@@ -14,6 +14,7 @@ import { useWordProgress } from '@/hooks/useWordProgress';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SpacedRepetitionTimeline } from '@/components/ui/SpacedRepetitionTimeline';
 import { WordImage } from '@/components/ui/WordImage';
+import { MeaningHighlight } from '@/components/ui/MeaningHighlight';
 import { recordActivity } from '@/components/ui/DailyStreak';
 
 export default function WordDetailPage() {
@@ -46,6 +47,8 @@ export default function WordDetailPage() {
     function handleKeyDown(e: KeyboardEvent) {
       // Don't trigger if user is typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // Don't trigger if lightbox or any overlay is open
+      if (document.querySelector('[data-lightbox]')) return;
 
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -145,23 +148,26 @@ export default function WordDetailPage() {
           {progress && <StatusBadge status={progress.status} />}
         </div>
 
-        {/* Difficulty */}
-        <span className="inline-block text-xs text-muted-foreground uppercase tracking-wider">
-          {word.difficulty}
-        </span>
+        {/* Pronunciation & Difficulty */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground italic">
+            /{word.pronunciation}/
+          </span>
+          <span className="inline-block text-xs text-muted-foreground uppercase tracking-wider">
+            {word.difficulty}
+          </span>
+        </div>
       </div>
 
       {/* Word Image */}
       <WordImage word={word.word} keyword={word.imageKeyword} />
 
       {/* Meaning */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <h2 className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
           Meaning
         </h2>
-        <p className="text-lg text-foreground leading-relaxed">
-          {word.meaning}
-        </p>
+        <MeaningHighlight meaning={word.meaning} explanation={word.explanation} />
       </div>
 
       {/* Example Sentence */}

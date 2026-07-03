@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { words } from '@/data/words';
 import { useWordProgress } from '@/hooks/useWordProgress';
@@ -16,9 +17,19 @@ const filters: { label: string; value: WordStatus | 'all' }[] = [
 ];
 
 export default function WordsPage() {
+  return (
+    <Suspense>
+      <WordsContent />
+    </Suspense>
+  );
+}
+
+function WordsContent() {
   const { isLoaded, getWordProgress } = useWordProgress();
+  const searchParams = useSearchParams();
+  const initialFilter = (searchParams.get('filter') as WordStatus) || 'all';
   const [search, setSearch] = useState('');
-  const [activeFilter, setActiveFilter] = useState<WordStatus | 'all'>('all');
+  const [activeFilter, setActiveFilter] = useState<WordStatus | 'all'>(initialFilter);
 
   const filteredWords = useMemo(() => {
     return words.filter((w) => {
