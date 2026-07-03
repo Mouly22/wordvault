@@ -11,7 +11,10 @@ import {
   CalendarDays,
   PanelLeftClose,
   PanelLeftOpen,
+  LogOut,
+  User,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth-context';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -24,6 +27,21 @@ const navItems = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const { user, loading, signOut } = useAuth();
+
+  // Don't show shell on login page
+  if (pathname === '/login') {
+    return <>{children}</>;
+  }
+
+  // Show loading while checking auth
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="w-8 h-8 border-2 border-gold-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen">
@@ -83,6 +101,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+
+        {/* User + Sign out */}
+        {user && (
+          <div className={`border-t border-card-border py-4 ${collapsed ? 'px-2' : 'px-3'}`}>
+            {!collapsed && (
+              <div className="flex items-center gap-2 px-3 mb-2">
+                <div className="w-7 h-7 rounded-full bg-gold-500/20 flex items-center justify-center flex-shrink-0">
+                  <User className="w-3.5 h-3.5 text-gold-500" />
+                </div>
+                <span className="text-xs text-muted-foreground truncate">
+                  {user.email}
+                </span>
+              </div>
+            )}
+            <button
+              onClick={signOut}
+              title="Sign out"
+              className={`flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors w-full ${
+                collapsed ? 'justify-center px-2' : 'px-3'
+              }`}
+            >
+              <LogOut className="w-5 h-5 flex-shrink-0" />
+              {!collapsed && 'Sign out'}
+            </button>
+          </div>
+        )}
 
         {/* Expand button — only when collapsed */}
         {collapsed && (

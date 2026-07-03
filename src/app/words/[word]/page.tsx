@@ -130,14 +130,19 @@ export default function WordDetailPage() {
 
   return (
     <div className="px-4 md:px-8 py-6 md:py-10 max-w-2xl mx-auto space-y-8">
-      {/* Back link */}
-      <Link
-        href="/words"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <ChevronLeft className="w-4 h-4" />
-        All Words
-      </Link>
+      {/* Back link + word number */}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/words"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          All Words
+        </Link>
+        <span className="text-sm text-muted-foreground font-medium">
+          {wordIndex + 1} / {words.length}
+        </span>
+      </div>
 
       {/* Word Header */}
       <div className="space-y-3">
