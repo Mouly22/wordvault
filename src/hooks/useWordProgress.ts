@@ -2,13 +2,15 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { WordProgress } from '@/types';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/auth-context';
 
 const STORAGE_KEY = 'wordvault_progress';
 
 const REVIEW_INTERVALS: Record<number, number> = {
-  1: 3,  // stage 1 → review after 3 days
-  2: 7,  // stage 2 → review after 7 days
-  3: 30, // stage 3 → review after 30 days
+  1: 3,
+  2: 7,
+  3: 30,
 };
 
 function getDefaultProgress(): WordProgress {
@@ -27,7 +29,8 @@ function addDays(date: Date, days: number): string {
   return result.toISOString();
 }
 
-function loadProgress(): Record<string, WordProgress> {
+// localStorage helpers (fallback for non-logged-in users)
+function loadLocalProgress(): Record<string, WordProgress> {
   if (typeof window === 'undefined') return {};
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -37,19 +40,71 @@ function loadProgress(): Record<string, WordProgress> {
   }
 }
 
-function saveProgress(progress: Record<string, WordProgress>): void {
+function saveLocalProgress(progress: Record<string, WordProgress>): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 }
 
 export function useWordProgress() {
+  const { user } = useAuth();
   const [progress, setProgress] = useState<Record<string, WordProgress>>({});
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Load progress — from Supabase if logged in, localStorage otherwise
   useEffect(() => {
-    setProgress(loadProgress());
-    setIsLoaded(true);
-  }, []);
+    if (user) {
+      loadFromSupabase();
+    } else {
+      setProgress(loadLocalProgress());
+      setIsLoaded(true);
+    }
+
+    async function loadFromSupabase() {
+      const { data, error } = await supabase
+        .from('word_progress')
+        .select('*')
+        .eq('user_id', user!.id);
+
+      if (error) {
+        console.error('Failed to load progress:', error);
+        setProgress(loadLocalProgress());
+      } else {
+        const map: Record<string, WordProgress> = {};
+        for (const row of data ?? []) {
+          map[String(row.word_id)] = {
+            status: row.status,
+            stage: row.stage,
+            learnedAt: row.learned_at,
+            nextReviewAt: row.next_review_at,
+            reviewCount: row.review_count,
+          };
+        }
+        setProgress(map);
+      }
+      setIsLoaded(true);
+    }
+  }, [user]);
+
+  // Save a single word's progress to Supabase
+  const saveToSupabase = useCallback(
+    async (wordId: number, wp: WordProgress) => {
+      if (!user) return;
+      await supabase.from('word_progress').upsert(
+        {
+          user_id: user.id,
+          word_id: wordId,
+          status: wp.status,
+          stage: wp.stage,
+          learned_at: wp.learnedAt,
+          next_review_at: wp.nextReviewAt,
+          review_count: wp.reviewCount,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,word_id' }
+      );
+    },
+    [user]
+  );
 
   const getWordProgress = useCallback(
     (wordId: number): WordProgress => {
@@ -61,20 +116,23 @@ export function useWordProgress() {
   const markAsLearned = useCallback(
     (wordId: number) => {
       const now = new Date();
-      const updated: Record<string, WordProgress> = {
-        ...progress,
-        [String(wordId)]: {
-          status: 'reviewing',
-          stage: 1,
-          learnedAt: now.toISOString(),
-          nextReviewAt: addDays(now, REVIEW_INTERVALS[1]),
-          reviewCount: 0,
-        },
+      const wp: WordProgress = {
+        status: 'reviewing',
+        stage: 1,
+        learnedAt: now.toISOString(),
+        nextReviewAt: addDays(now, REVIEW_INTERVALS[1]),
+        reviewCount: 0,
       };
+      const updated = { ...progress, [String(wordId)]: wp };
       setProgress(updated);
-      saveProgress(updated);
+
+      if (user) {
+        saveToSupabase(wordId, wp);
+      } else {
+        saveLocalProgress(updated);
+      }
     },
-    [progress]
+    [progress, user, saveToSupabase]
   );
 
   const markReviewed = useCallback(
@@ -96,24 +154,26 @@ export function useWordProgress() {
           newNextReview = addDays(now, REVIEW_INTERVALS[newStage]);
         }
       } else {
-        // Need more practice — reschedule for tomorrow, keep same stage
         newNextReview = addDays(now, 1);
       }
 
-      const updated: Record<string, WordProgress> = {
-        ...progress,
-        [String(wordId)]: {
-          status: newStatus as WordProgress['status'],
-          stage: newStage,
-          learnedAt: current.learnedAt,
-          nextReviewAt: newNextReview,
-          reviewCount: current.reviewCount + 1,
-        },
+      const wp: WordProgress = {
+        status: newStatus as WordProgress['status'],
+        stage: newStage,
+        learnedAt: current.learnedAt,
+        nextReviewAt: newNextReview,
+        reviewCount: current.reviewCount + 1,
       };
+      const updated = { ...progress, [String(wordId)]: wp };
       setProgress(updated);
-      saveProgress(updated);
+
+      if (user) {
+        saveToSupabase(wordId, wp);
+      } else {
+        saveLocalProgress(updated);
+      }
     },
-    [progress]
+    [progress, user, saveToSupabase]
   );
 
   const getDueWords = useCallback(

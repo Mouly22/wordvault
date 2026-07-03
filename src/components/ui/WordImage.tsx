@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { BookOpen, X, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
 import { words as allWords } from '@/data/words';
 
+const STORAGE_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/word-images`;
+
 function wordToGradient(word: string): { from: string; to: string } {
   const gradients = [
     { from: '#4f46e5', to: '#7c3aed' },
@@ -28,7 +30,7 @@ function wordToGradient(word: string): { from: string; to: string } {
   return gradients[Math.abs(hash) % gradients.length];
 }
 
-const exts = ['png', 'jpg', 'jpeg', 'webp'];
+const EXTS = ['png', 'jpg', 'jpeg', 'webp'];
 
 /* ── Lightbox image: tries all extensions, shows gradient fallback ── */
 function LightboxImage({ word }: { word: string }) {
@@ -56,11 +58,11 @@ function LightboxImage({ word }: { word: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/images/${slug}.${exts[extIdx]}`}
+      src={`${STORAGE_URL}/${slug}.${EXTS[extIdx]}`}
       alt={word}
       className="max-w-full max-h-[80vh] object-contain rounded-lg"
       onError={() => {
-        if (extIdx < exts.length - 1) setExtIdx(extIdx + 1);
+        if (extIdx < EXTS.length - 1) setExtIdx(extIdx + 1);
         else setFailed(true);
       }}
     />
@@ -86,12 +88,12 @@ function ThumbnailImage({
 
   return (
     <Image
-      src={`/images/${slug}.${exts[extIdx]}`}
+      src={`${STORAGE_URL}/${slug}.${EXTS[extIdx]}`}
       alt={word}
       fill
       className="object-contain"
       onError={() => {
-        if (extIdx < exts.length - 1) setExtIdx(extIdx + 1);
+        if (extIdx < EXTS.length - 1) setExtIdx(extIdx + 1);
         else setFailed(true);
       }}
       unoptimized
