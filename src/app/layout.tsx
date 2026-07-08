@@ -24,6 +24,16 @@ export const metadata: Metadata = {
   title: "WordVault — Master 333 GRE Words",
   description:
     "A spaced repetition vocabulary app for mastering Barron's GRE High-Frequency 333 Words.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "WordVault",
+  },
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-192.png",
+  },
 };
 
 export const viewport: Viewport = {
