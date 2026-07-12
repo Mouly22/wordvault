@@ -15,53 +15,48 @@ export function FlashCard({ word, onGotIt, onNeedPractice }: FlashCardProps) {
 
   return (
     <div className="w-full max-w-lg mx-auto">
-      {/* Card container with perspective */}
+      {/* Card */}
       <div
-        className="relative w-full aspect-[3/4] cursor-pointer"
-        style={{ perspective: '1200px' }}
+        className="w-full cursor-pointer [perspective:1200px]"
         onClick={() => !isFlipped && setIsFlipped(true)}
       >
-        <motion.div
-          className="absolute inset-0"
-          style={{ transformStyle: 'preserve-3d' }}
-          animate={{ rotateY: isFlipped ? 180 : 0 }}
-          transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+        <div
+          className="relative w-full min-h-[420px] md:min-h-[480px] transition-transform duration-600 [transform-style:preserve-3d]"
+          style={{
+            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            transitionDuration: '0.6s',
+            transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
         >
-          {/* Front — just the word */}
-          <div
-            className="absolute inset-0 rounded-3xl bg-card border border-card-border flex flex-col items-center justify-center p-8 shadow-lg"
-            style={{ backfaceVisibility: 'hidden' }}
-          >
-            <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider">
+          {/* Front */}
+          <div className="absolute inset-0 rounded-3xl bg-card border border-card-border shadow-lg flex flex-col items-center justify-center p-8 [backface-visibility:hidden]">
+            <p className="text-sm text-muted-foreground mb-6 uppercase tracking-wider">
               Tap to reveal
             </p>
             <h2 className="font-serif text-5xl md:text-6xl font-bold text-foreground tracking-tight text-center">
               {word.word}
             </h2>
-            <p className="text-sm text-muted-foreground mt-4 italic">
+            <p className="text-sm text-muted-foreground mt-6 italic">
               /{word.pronunciation}/
             </p>
           </div>
 
-          {/* Back — meaning + sentence */}
-          <div
-            className="absolute inset-0 rounded-3xl bg-card border border-card-border flex flex-col items-center justify-center p-8 shadow-lg overflow-y-auto"
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-          >
+          {/* Back */}
+          <div className="absolute inset-0 rounded-3xl bg-card border border-card-border shadow-lg flex flex-col items-center justify-center p-8 overflow-y-auto [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <h3 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-2 text-center">
               {word.word}
             </h3>
-            <p className="text-sm text-muted-foreground italic mb-6">
+            <p className="text-sm text-muted-foreground italic mb-5">
               /{word.pronunciation}/
             </p>
-            <div className="w-12 h-0.5 bg-gold-500/30 mb-6" />
-            <p className="text-lg text-foreground font-medium text-center leading-relaxed mb-4">
+            <div className="w-12 h-0.5 bg-gold-500/30 mb-5" />
+            <p className="text-lg text-foreground font-medium text-center leading-relaxed mb-3">
               <span className="bg-gold-500/15 px-1 rounded">
                 {word.meaning}
               </span>
             </p>
             {word.explanation && (
-              <p className="text-sm text-muted-foreground text-center leading-relaxed mb-6">
+              <p className="text-sm text-muted-foreground text-center leading-relaxed mb-5">
                 {word.explanation}
               </p>
             )}
@@ -69,10 +64,10 @@ export function FlashCard({ word, onGotIt, onNeedPractice }: FlashCardProps) {
               &ldquo;{word.sentence}&rdquo;
             </blockquote>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Action buttons — shown after flip */}
+      {/* Action buttons */}
       {isFlipped && (
         <motion.div
           className="flex gap-3 mt-6"
@@ -81,7 +76,8 @@ export function FlashCard({ word, onGotIt, onNeedPractice }: FlashCardProps) {
           transition={{ delay: 0.3 }}
         >
           <button
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setIsFlipped(false);
               setTimeout(onNeedPractice, 300);
             }}
@@ -90,7 +86,8 @@ export function FlashCard({ word, onGotIt, onNeedPractice }: FlashCardProps) {
             Need practice
           </button>
           <button
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setIsFlipped(false);
               setTimeout(onGotIt, 300);
             }}
