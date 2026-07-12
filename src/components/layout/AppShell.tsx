@@ -15,6 +15,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -57,8 +58,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={`flex items-center gap-3 ${collapsed ? 'cursor-pointer' : ''}`}
             onClick={() => collapsed && setCollapsed(false)}
           >
-            <div className={`w-9 h-9 rounded-lg bg-navy-700 flex items-center justify-center flex-shrink-0 ${collapsed ? 'hover:ring-2 hover:ring-gold-500/30 transition-shadow' : ''}`}>
-              <BookOpen className="w-5 h-5 text-white" />
+            <div className={`w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 ${collapsed ? 'hover:ring-2 hover:ring-gold-500/30 transition-shadow' : ''}`}>
+              <img src="/icons/icon-192.png" alt="WordVault" className="w-full h-full" />
             </div>
             {!collapsed && (
               <span className="text-lg font-bold tracking-tight text-foreground">
@@ -101,6 +102,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+
+        {/* Theme toggle */}
+        <div className={`py-2 ${collapsed ? 'px-2' : 'px-3'}`}>
+          <ThemeToggle collapsed={collapsed} />
+        </div>
 
         {/* User + Sign out */}
         {user && (
@@ -152,13 +158,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="md:hidden sticky top-0 z-20 bg-background/80 backdrop-blur-lg border-b border-card-border">
           <div className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-navy-700 flex items-center justify-center">
-                <BookOpen className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-lg overflow-hidden">
+                <img src="/icons/icon-192.png" alt="WordVault" className="w-full h-full" />
               </div>
               <span className="text-base font-bold tracking-tight">
                 WordVault
               </span>
             </div>
+            <ThemeToggle />
           </div>
         </header>
 

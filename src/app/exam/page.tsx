@@ -233,6 +233,13 @@ export default function ExamPage() {
       <div className="px-4 md:px-8 py-6 md:py-10 max-w-lg mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
+          <button
+            onClick={() => setPhase('setup')}
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Quit
+          </button>
           <span className="text-sm text-muted-foreground font-medium">
             Q{currentIdx + 1} / {questions.length}
           </span>

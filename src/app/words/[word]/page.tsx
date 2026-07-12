@@ -15,6 +15,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SpacedRepetitionTimeline } from '@/components/ui/SpacedRepetitionTimeline';
 import { WordImage } from '@/components/ui/WordImage';
 import { MeaningHighlight } from '@/components/ui/MeaningHighlight';
+import { EtymologyBreakdown } from '@/components/ui/EtymologyBreakdown';
+import { WordPartsStrip } from '@/components/ui/WordPartsStrip';
 import { recordActivity } from '@/components/ui/DailyStreak';
 
 export default function WordDetailPage() {
@@ -162,6 +164,9 @@ export default function WordDetailPage() {
             {word.difficulty}
           </span>
         </div>
+
+        {/* Word parts — always visible */}
+        <WordPartsStrip word={word.word} />
       </div>
 
       {/* Word Image */}
@@ -184,6 +189,9 @@ export default function WordDetailPage() {
           &ldquo;{word.sentence}&rdquo;
         </blockquote>
       </div>
+
+      {/* Etymology Breakdown */}
+      <EtymologyBreakdown word={word.word} />
 
       {/* Spaced Repetition Timeline */}
       <div className="space-y-3">

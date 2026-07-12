@@ -52,8 +52,10 @@
   --muted-fg: #64748b;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark mode: via class or system preference */
+html.dark,
+html:not(.light):not(.dark) {
+  @media (prefers-color-scheme: dark) {
     --background: #060912;
     --foreground: #cdd6ea;
     --card-bg: rgba(255, 255, 255, 0.06);
@@ -61,6 +63,15 @@
     --muted: rgba(255, 255, 255, 0.06);
     --muted-fg: #8a97b5;
   }
+}
+
+html.dark {
+  --background: #060912;
+  --foreground: #cdd6ea;
+  --card-bg: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-fg: #8a97b5;
 }
 
 body {
